@@ -39,12 +39,15 @@ jobs:
           fi
           echo "Using sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools"
           COMPILE_SDK=$(grep -oE 'compileSdkVersion\s*=\s*[0-9]+' android/variables.gradle | grep -oE '[0-9]+' | head -n 1 || true)
-          COMPILE_SDK="${COMPILE_SDK:-36}"
-          echo "Installing platforms;android-${COMPILE_SDK} and platform-tools"
-          if ! "$SDKMANAGER" "platforms;android-${COMPILE_SDK}" "platform-tools"; then
-            echo "Default channel failed; retrying with --channel=3"
-            "$SDKMANAGER" --channel=3 "platforms;android-${COMPILE_SDK}" "platform-tools"
+          COMPILE_SDK="${COMPILE_SDK:-37}"
+          PKG=$("$SDKMANAGER" --list 2>/dev/null | awk '{print $1}' | grep -E "^platforms;android-${COMPILE_SDK}(\.[0-9]+)?$" | sort -V | tail -n 1 || true)
+          if [ -n "$PKG" ]; then
+            echo "Pre-installing $PKG"
+            "$SDKMANAGER" "$PKG" || true
+          else
+            echo "No platforms;android-${COMPILE_SDK}* package listed; Gradle will resolve compileSdk automatically"
           fi
 
       - name: Install dependencies
