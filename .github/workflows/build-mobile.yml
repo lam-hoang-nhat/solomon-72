@@ -38,11 +38,14 @@ jobs:
             exit 1
           fi
           echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses || true
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           COMPILE_SDK=$(grep -oE 'compileSdkVersion\s*=\s*[0-9]+' android/variables.gradle | grep -oE '[0-9]+' | head -n 1 || true)
           COMPILE_SDK="${COMPILE_SDK:-36}"
           echo "Installing platforms;android-${COMPILE_SDK} and platform-tools"
-          "$SDKMANAGER" "platforms;android-${COMPILE_SDK}" "platform-tools"
+          if ! "$SDKMANAGER" "platforms;android-${COMPILE_SDK}" "platform-tools"; then
+            echo "Default channel failed; retrying with --channel=3"
+            "$SDKMANAGER" --channel=3 "platforms;android-${COMPILE_SDK}" "platform-tools"
+          fi
 
       - name: Install dependencies
         run: npm ci
