@@ -1,0 +1,24 @@
+appId: com.solomon72.lemegeton
+productName: Solomon 72
+copyright: Copyright © 2026 Solomon 72 Studio
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - public/icon-512.png
+  - package.json
+win:
+  target:
+    - nsis
+    - portable
+  icon: public/icon-512.png
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+portable:
+  artifactName: "${productName}-${version}-portable.${ext}"

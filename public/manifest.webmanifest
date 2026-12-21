@@ -1,0 +1,34 @@
+{
+  "name": "Solomon 72: Lemegeton Chronicles",
+  "short_name": "Solomon 72",
+  "description": "2D Sakuga Ink & Cel-Shading Turn-Based Tactical Card RPG featuring the 72 Demons of Solomon.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0E0E11",
+  "theme_color": "#0E0E11",
+  "lang": "en",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
