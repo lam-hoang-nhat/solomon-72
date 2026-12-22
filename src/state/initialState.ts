@@ -138,6 +138,9 @@ export function createInitialSaveState(): GameSaveState {
       showFps: true,
       autoIdleSaver: true,
       soundEnabled: true,
+      masterVolume: 0.85,
+      bgmVolume: 0.45,
+      sfxVolume: 0.8,
     },
   };
 }

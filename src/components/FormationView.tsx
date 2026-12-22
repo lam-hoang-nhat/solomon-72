@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowUpCircle, Shield, Sparkles } from 'lucide-react';
+import { TIER_MULTIPLIERS } from '../data/constants';
 import { FORMATIONS } from '../data/formations';
 import { getHeroDef } from '../data/heroes';
-import { TIER_MULTIPLIERS } from '../data/constants';
+import { ELEMENT_VI, ROLE_VI } from '../data/i18nVi';
 import { computeOwnedHeroCP } from '../engine/stats';
 import { GoetiaSigil, HeroInkPortrait } from '../sakuga/HeroArt';
 import { useRenderMetrics } from '../sakuga/RenderManager';
@@ -38,18 +39,18 @@ export const FormationView: React.FC<Props> = ({
         {/* 6-Slot Formation Grid */}
         <div className="ink-panel p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-black uppercase">6v6 Battle Formation</h2>
+            <h2 className="font-display text-xl font-black uppercase">Đội Hình Xuất Trận 6v6</h2>
             <span className="badge" style={{ background: '#E62020', color: '#fff', fontSize: 12, padding: '3px 8px' }}>
-              TEAM CP: {teamCP.toLocaleString()}
+              LỰC CHIẾN: {teamCP.toLocaleString()}
             </span>
           </div>
-          <p className="text-xs">Click a slot below, then click any owned demon to deploy or swap positions.</p>
+          <p className="text-xs">Chọn 1 ô bên dưới, sau đó bấm vào Ma Thần đã sở hữu để xuất trận hoặc đổi chỗ.</p>
 
           <div className="grid-2">
             {/* Back Row */}
             <div className="flex flex-col gap-2">
               <div className="font-mono-tech text-xs font-bold text-center" style={{ color: '#0284C7' }}>
-                BACK ROW (Slots 4–6)
+                HÀNG SAU (Ô 4–6)
               </div>
               {[3, 4, 5].map((slotIdx) => {
                 const slot = state.teamSlots.find((s) => s.slotIndex === slotIdx);
@@ -65,28 +66,31 @@ export const FormationView: React.FC<Props> = ({
                       background: isSel ? '#FFF7D6' : '#F2EFE9',
                       boxShadow: isSel ? '3px 3px 0 #0E0E11' : 'none',
                       cursor: 'pointer',
-                      minHeight: 72,
+                      minHeight: 68,
                     }}
                   >
                     {def ? (
                       <>
-                        <HeroInkPortrait heroId={def.id} size={50} showSigil={false} outlineScale={outlineScale} />
+                        <HeroInkPortrait heroId={def.id} size={48} showSigil={false} outlineScale={outlineScale} />
                         <div>
                           <div className="font-bold text-sm">#{def.id} {def.name}</div>
-                          <div className="text-xs font-mono-tech">{def.tier} · {def.role}</div>
+                          <div className="text-xs font-mono-tech">
+                            {def.tier} · {ELEMENT_VI[def.element]} · {ROLE_VI[def.role]}
+                          </div>
                         </div>
                       </>
                     ) : (
-                      <span className="font-mono-tech text-xs" style={{ color: '#777' }}>EMPTY SLOT {slotIdx + 1}</span>
+                      <span className="font-mono-tech text-xs" style={{ color: '#777' }}>Ô TRỐNG {slotIdx + 1}</span>
                     )}
                   </button>
                 );
               })}
             </div>
+
             {/* Front Row */}
             <div className="flex flex-col gap-2">
               <div className="font-mono-tech text-xs font-bold text-center" style={{ color: '#E62020' }}>
-                FRONT ROW (Slots 1–3)
+                HÀNG TRƯỚC (Ô 1–3)
               </div>
               {[0, 1, 2].map((slotIdx) => {
                 const slot = state.teamSlots.find((s) => s.slotIndex === slotIdx);
@@ -102,19 +106,21 @@ export const FormationView: React.FC<Props> = ({
                       background: isSel ? '#FFF7D6' : '#F2EFE9',
                       boxShadow: isSel ? '3px 3px 0 #0E0E11' : 'none',
                       cursor: 'pointer',
-                      minHeight: 72,
+                      minHeight: 68,
                     }}
                   >
                     {def ? (
                       <>
-                        <HeroInkPortrait heroId={def.id} size={50} showSigil={false} outlineScale={outlineScale} />
+                        <HeroInkPortrait heroId={def.id} size={48} showSigil={false} outlineScale={outlineScale} />
                         <div>
                           <div className="font-bold text-sm">#{def.id} {def.name}</div>
-                          <div className="text-xs font-mono-tech">{def.tier} · {def.role}</div>
+                          <div className="text-xs font-mono-tech">
+                            {def.tier} · {ELEMENT_VI[def.element]} · {ROLE_VI[def.role]}
+                          </div>
                         </div>
                       </>
                     ) : (
-                      <span className="font-mono-tech text-xs" style={{ color: '#777' }}>EMPTY SLOT {slotIdx + 1}</span>
+                      <span className="font-mono-tech text-xs" style={{ color: '#777' }}>Ô TRỐNG {slotIdx + 1}</span>
                     )}
                   </button>
                 );
@@ -123,7 +129,7 @@ export const FormationView: React.FC<Props> = ({
           </div>
 
           <div className="font-bold text-xs uppercase mt-1">
-            Assign to Slot {selectedSlot + 1}:
+            Bố trí vào Ô {selectedSlot + 1}:
           </div>
           <div className="flex flex-wrap gap-2">
             {ownedList.map((oh) => {
@@ -140,13 +146,19 @@ export const FormationView: React.FC<Props> = ({
                     background: deployed ? '#DCFCE7' : '#F2EFE9',
                   }}
                 >
-                  <span className="badge" style={{ background: TIER_MULTIPLIERS[d.tier].color, color: '#fff' }}>{d.tier}</span>
+                  <span className="badge" style={{ background: TIER_MULTIPLIERS[d.tier].color, color: '#fff' }}>
+                    {d.tier}
+                  </span>
                   {d.name}
                 </button>
               );
             })}
-            <button className="ink-btn ink-btn-crimson" style={{ fontSize: 11, padding: '4px 8px' }} onClick={() => onAssignSlot(selectedSlot, null)}>
-              Clear Slot
+            <button
+              className="ink-btn ink-btn-crimson"
+              style={{ fontSize: 11, padding: '4px 8px' }}
+              onClick={() => onAssignSlot(selectedSlot, null)}
+            >
+              Gỡ Khỏi Ô
             </button>
           </div>
         </div>
@@ -155,18 +167,26 @@ export const FormationView: React.FC<Props> = ({
         <div className="ink-panel p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-black uppercase flex items-center gap-2">
-              <Shield size={20} color="#C99600" /> Slot 7: Lemegeton Ring
+              <Shield size={20} color="#C99600" /> Ô Thứ 7: Trận Pháp Lemegeton
             </h2>
             <span className="badge" style={{ background: '#0E0E11', color: '#FFD000' }}>
-              Lv.{state.formationLevel}/100 · Eng T{state.formationEngraving}/5
+              Cấp {state.formationLevel}/100 · Khắc Ấn Bậc {state.formationEngraving}/5
             </span>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <button className="ink-btn ink-btn-cyan" disabled={state.formationLevel >= 100} onClick={onUpgradeFormationLevel}>
-              <ArrowUpCircle size={14} /> Circle +1 (10 Grimoire Shards)
+            <button
+              className="ink-btn ink-btn-cyan"
+              disabled={state.formationLevel >= 100}
+              onClick={onUpgradeFormationLevel}
+            >
+              <ArrowUpCircle size={14} /> Cường Hóa Vòng Tròn +1 (10 Mảnh Ma Thư)
             </button>
-            <button className="ink-btn ink-btn-gold" disabled={state.formationEngraving >= 5} onClick={onUpgradeFormationEngraving}>
-              <Sparkles size={14} /> Engrave Tier +1 (10 Stones)
+            <button
+              className="ink-btn ink-btn-gold"
+              disabled={state.formationEngraving >= 5}
+              onClick={onUpgradeFormationEngraving}
+            >
+              <Sparkles size={14} /> Khắc Ấn Nhẫn +1 (10 Đá Khắc Ấn)
             </button>
           </div>
           <div className="flex flex-col gap-2">
@@ -183,12 +203,14 @@ export const FormationView: React.FC<Props> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <GoetiaSigil heroId={active ? 9 : 3} size={46} color={f.color} spin={active} />
+                  <GoetiaSigil heroId={active ? 9 : 3} size={44} color={f.color} spin={active} />
                   <div>
                     <div className="font-display font-black text-sm">
                       {f.name} — <span style={{ color: f.color }}>{f.skillName}</span>
                     </div>
-                    <div className="text-xs font-mono-tech" style={{ color: '#444' }}>{f.skillDesc}</div>
+                    <div className="text-xs font-mono-tech" style={{ color: '#444' }}>
+                      {f.skillDesc}
+                    </div>
                   </div>
                 </button>
               );

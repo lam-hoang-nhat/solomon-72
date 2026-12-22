@@ -23,73 +23,82 @@ export const ModesView: React.FC<Props> = ({
         <div className="ink-panel p-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Shield size={18} color="#0284C7" />
-            <span className="font-display font-black">Grimoire Realms</span>
+            <span className="font-display font-black">Bí Cảnh Ma Thư</span>
           </div>
-          <div className="text-xs">Daily dungeons: Eq Q2–4 (capped), Star/Refine Stones, Blood Seals.</div>
+          <div className="text-xs">Phó bản ngày: Trang bị Q2–4, Tinh Thạch Sao, Đá Tinh Luyện & Huyết Ấn.</div>
           <button className="ink-btn ink-btn-cyan" onClick={() => onStartSpecialMode('grimoire_realms')}>
-            <Swords size={14} /> Challenge Realm
+            <Swords size={14} /> Khiêu Chiến Bí Cảnh
           </button>
         </div>
+
         <div className="ink-panel p-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Trophy size={18} color="#9333EA" />
-            <span className="font-display font-black">Lemegeton Tower (F{state.towerFloor})</span>
+            <span className="font-display font-black">Tháp Lemegeton (Tầng {state.towerFloor})</span>
           </div>
-          <div className="text-xs">Endless floors: Acc Q1–2, Gift Box Q1–2, Grimoire Shards.</div>
+          <div className="text-xs">Leo tháp vô tận: Phụ kiện Q1–2, Hộp Quà Q1–2 & Mảnh Ma Thư.</div>
           <button className="ink-btn ink-btn-gold" onClick={() => onStartSpecialMode('lemegeton_tower')}>
-            <Swords size={14} /> Climb Floor {state.towerFloor}
+            <Swords size={14} /> Đánh Tầng {state.towerFloor}
           </button>
         </div>
+
         <div className="ink-panel p-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Flame size={18} color="#E62020" />
-            <span className="font-display font-black">Demon King World Boss</span>
+            <span className="font-display font-black">Boss Thế Giới — Baal</span>
           </div>
-          <div className="text-xs">Best Damage: <strong>{state.worldBossBestDamage.toLocaleString()}</strong> · Box Q2–4 & Seals.</div>
+          <div className="text-xs">
+            Kỷ lục sát thương: <strong>{state.worldBossBestDamage.toLocaleString()}</strong> · Hộp Q2–3 & Huyết Ấn.
+          </div>
           <button className="ink-btn ink-btn-crimson" onClick={() => onStartSpecialMode('world_boss')}>
-            <Swords size={14} /> Fight World Boss
+            <Swords size={14} /> Săn Boss Thế Giới
           </button>
         </div>
+
         <div className="ink-panel p-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Crown size={18} color="#B48300" />
-            <span className="font-display font-black">Guild Boss</span>
+            <span className="font-display font-black">Boss Quân Đoàn</span>
           </div>
-          <div className="text-xs">Best: <strong>{state.guildBossBestDamage.toLocaleString()}</strong> · Ancient Souls & Box Q2.</div>
+          <div className="text-xs">
+            Kỷ lục: <strong>{state.guildBossBestDamage.toLocaleString()}</strong> · Linh Hồn Cổ Đại & Hộp Q2.
+          </div>
           <button className="ink-btn ink-btn-gold" onClick={() => onStartSpecialMode('guild_boss')}>
-            <Swords size={14} /> Attack Guild Boss
+            <Swords size={14} /> Đánh Boss Quân Đoàn
           </button>
         </div>
+
         <div className="ink-panel p-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Swords size={18} color="#16A34A" />
-            <span className="font-display font-black">Sigil Arena ({state.arenaWins}W)</span>
+            <span className="font-display font-black">Đấu Trường Ấn Chú ({state.arenaWins} Thắng)</span>
           </div>
-          <div className="text-xs">6v6 server duels: Acc Q2, Blood Seals, Gift Box Q1–2.</div>
+          <div className="text-xs">So tài 6v6: Phụ kiện Q2, Huyết Ấn & Hộp Quà Q1–2.</div>
           <button className="ink-btn" onClick={() => onStartSpecialMode('sigil_arena')}>
-            <Swords size={14} /> Enter Arena
+            <Swords size={14} /> Vào Đấu Trường
           </button>
         </div>
+
         <div className="ink-panel p-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <Crown size={18} color="#0E0E11" />
-            <span className="font-display font-black">72 Legions Cross-Server</span>
+            <span className="font-display font-black">72 Quân Đoàn Liên Server</span>
           </div>
-          <div className="text-xs">14-day Bo3 seasons: Box Q3–4, Titles & Wildcard Shards.</div>
+          <div className="text-xs">Mùa giải đỉnh cao: Hộp Quà Q3–Q4, Danh Hiệu & Mảnh Vạn Năng.</div>
           <button className="ink-btn ink-btn-dark" onClick={() => onStartSpecialMode('cross_server')}>
-            <Swords size={14} /> Cross-Server Clash
+            <Swords size={14} /> Chiến Liên Server
           </button>
         </div>
       </div>
 
-      {/* 72 Demon Islands (10 Campaign Stages) */}
+      {/* 10 Campaign Islands */}
       <div className="ink-panel p-3 flex flex-col gap-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="font-display text-lg font-black uppercase flex items-center gap-2">
-            <Map size={18} color="#E62020" /> 72 Demon Islands — Campaign (Hard Cap: Eq Q4 / Acc Q2)
+            <Map size={18} color="#E62020" /> Quần Đảo 72 Ma Thần — Chiến Dịch (Trần rơi đồ: TB Q4 / PK Q2)
           </h2>
           <span className="badge" style={{ background: '#FFD000' }}>
-            Cleared {state.campaignCleared} / 10
+            Đã vượt {state.campaignCleared} / 10
           </span>
         </div>
 
@@ -110,16 +119,22 @@ export const ModesView: React.FC<Props> = ({
                   <div className="font-display font-black text-sm">
                     {st.islandName} {cleared && '✓'}
                   </div>
-                  <div className="text-xs">{st.subtitle} · Rec CP: {st.recommendedCp.toLocaleString()}</div>
+                  <div className="text-xs">
+                    {st.subtitle} · LC đề nghị: {st.recommendedCp.toLocaleString()}
+                  </div>
                   <div className="text-xs font-mono-tech" style={{ color: '#444' }}>
-                    +{st.rewards.bloodSeals} Seals · +{st.rewards.gold?.toLocaleString()} Gold
-                    {st.rewards.ancientSouls ? ` · +${st.rewards.ancientSouls} Souls` : ''}
+                    +{st.rewards.bloodSeals} Huyết Ấn · +{st.rewards.gold?.toLocaleString()} Vàng
+                    {st.rewards.ancientSouls ? ` · +${st.rewards.ancientSouls} Linh Hồn` : ''}
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {cleared && (
-                    <button className="ink-btn ink-btn-cyan" style={{ fontSize: 11, padding: '5px 8px' }} onClick={() => onSweepCampaign(st.stage)}>
-                      <FastForward size={12} /> Sweep
+                    <button
+                      className="ink-btn ink-btn-cyan"
+                      style={{ fontSize: 11, padding: '5px 8px' }}
+                      onClick={() => onSweepCampaign(st.stage)}
+                    >
+                      <FastForward size={12} /> Càn Quét
                     </button>
                   )}
                   <button
@@ -128,7 +143,7 @@ export const ModesView: React.FC<Props> = ({
                     disabled={!unlocked}
                     onClick={() => onStartCampaign(st.stage)}
                   >
-                    Fight
+                    Khiêu Chiến
                   </button>
                 </div>
               </div>

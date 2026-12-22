@@ -1,6 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo, useState } from 'react';
+import { TIER_MULTIPLIERS } from '../data/constants';
 import { getHeroDef } from '../data/heroes';
-import { ELEMENT_COLORS, TIER_MULTIPLIERS } from '../data/constants';
+import { getHeroVisual } from '../data/heroVisualCatalog';
+import {
+  RigBackAccessory,
+  RigFrontArmChain,
+  RigHeadArt,
+  RigTorsoArt,
+  RigTrueFormPhantom,
+} from './heroRigParts';
 
 function polygonPoints(cx: number, cy: number, r: number, sides: number, rotOffset = -Math.PI / 2): string {
   const pts: string[] = [];
@@ -31,13 +39,13 @@ interface SigilProps {
 }
 
 /** Unique geometric Goetia Sigil generated deterministically for each of the 72 demons */
-export const GoetiaSigil: React.FC<SigilProps> = ({
+export const GoetiaSigil: React.FC<SigilProps> = React.memo(function GoetiaSigil({
   heroId,
   size = 64,
   color,
   spin = false,
   className = '',
-}) => {
+}) {
   const hero = getHeroDef(heroId);
   const stroke = color ?? hero.accentColor;
 
@@ -106,9 +114,9 @@ export const GoetiaSigil: React.FC<SigilProps> = ({
       </text>
     </svg>
   );
-};
+});
 
-interface HeroArtProps {
+export interface HeroArtProps {
   heroId: number;
   size?: number;
   trueForm?: boolean;
@@ -118,12 +126,73 @@ interface HeroArtProps {
   className?: string;
 }
 
+export function getHeroPortraitSrc(heroId: number, trueForm = false): string {
+  return `./assets/heroes/${heroId}${trueForm ? '_true' : ''}.png`;
+}
+
 /**
- * Modern 2D Sakuga Ink & Cel-Shading procedural character renderer.
- * Draws high-contrast pitch-black ink outlines, hatching shadows, flat cel accents,
- * and demonic True Form metamorphosis when Awakening T3 (10★) is active.
+ * Detailed Sakuga Bust Portrait drawn from `heroVisualCatalog` whenever a PNG file
+ * is not present yet (replaces the legacy primitive circle/triangle placeholder).
  */
-export const HeroInkPortrait: React.FC<HeroArtProps> = ({
+export const SakugaBustFallback: React.FC<{
+  heroId: number;
+  size: number;
+  trueForm: boolean;
+  outlineScale: number;
+}> = React.memo(function SakugaBustFallback({ heroId, size, trueForm, outlineScale }) {
+  const v = getHeroVisual(heroId);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const hatchId = `bust_hatch_${heroId}_${uid}`;
+  const strokeW = Number((2.3 * outlineScale).toFixed(2));
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="-76 -142 152 146"
+      style={{ position: 'relative', zIndex: 1, display: 'block', overflow: 'hidden' }}
+      aria-label={`${v.name} Sakuga Bust`}
+    >
+      <defs>
+        <pattern id={hatchId} width="6" height="6" patternTransform="rotate(42)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#0E0E11" strokeWidth="1.35" opacity="0.48" />
+        </pattern>
+      </defs>
+
+      <g strokeWidth={strokeW}>
+        {trueForm && (
+          <g transform="translate(4, 18) scale(0.85)">
+            <RigTrueFormPhantom v={v} />
+          </g>
+        )}
+        <g transform="translate(-10, -46) rotate(6)">
+          <RigBackAccessory v={v} hatchId={hatchId} trueForm={trueForm} />
+        </g>
+        <g transform="translate(-2, -10) scale(1.18)">
+          <RigTorsoArt v={v} hatchId={hatchId} trueForm={trueForm} />
+          <g transform="translate(2, -46) rotate(-3)">
+            <RigHeadArt v={v} hatchId={hatchId} trueForm={trueForm} hairRot={8} />
+          </g>
+          <RigFrontArmChain
+            v={v}
+            hatchId={hatchId}
+            upperRot={-28}
+            forearmRot={-42}
+            weaponRot={76}
+            pivotX={12}
+            pivotY={-35}
+          />
+        </g>
+      </g>
+    </svg>
+  );
+});
+
+/**
+ * Portrait Art System (`./assets/heroes/{id}.png` / `{id}_true.png` + Sakuga Bust Fallback).
+ * Used for Grimoire cards, Avatar frames, Portrait Preview tab, and Rage Cut-in close-ups.
+ */
+export const HeroInkPortrait: React.FC<HeroArtProps> = React.memo(function HeroInkPortrait({
   heroId,
   size = 120,
   trueForm = false,
@@ -131,200 +200,71 @@ export const HeroInkPortrait: React.FC<HeroArtProps> = ({
   outlineScale = 1,
   showSigil = true,
   className = '',
-}) => {
+}) {
   const hero = getHeroDef(heroId);
-  const elem = ELEMENT_COLORS[hero.element];
+  const src = getHeroPortraitSrc(hero.id, trueForm);
+  const [failedSrc, setFailedSrc] = useState<string>('');
+  const canUseImg = typeof Image !== 'undefined' && failedSrc !== src;
   const tier = TIER_MULTIPLIERS[hero.tier];
-  const strokeW = Number((2.6 * outlineScale).toFixed(2));
-  const thinW = Number((1.4 * outlineScale).toFixed(2));
-  const hatchId = `hatch_${hero.id}_${trueForm ? 't' : 'b'}`;
-  const isSp = hero.tier === 'SP';
-  const isUr = hero.tier === 'UR';
-
-  const eyeColor = trueForm ? '#E62020' : isSp ? '#FFD000' : isUr ? '#00E5FF' : elem.main;
-  const bodyFill = trueForm ? '#0E0E11' : '#1E1D24';
-  const mantleFill = hero.accentColor;
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 120 120"
-      className={className}
-      style={{ transform: flipped ? 'scaleX(-1)' : undefined, overflow: 'visible' }}
-      aria-label={hero.name}
+    <span
+      className={`hero-portrait-art ${className}`}
+      role="img"
+      aria-label={`${hero.name} Portrait`}
+      data-portrait-hero={hero.id}
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: size,
+        height: size,
+        flexShrink: 0,
+        transform: flipped ? 'scaleX(-1)' : undefined,
+      }}
     >
-      <defs>
-        <pattern id={hatchId} width="6" height="6" patternTransform="rotate(42)" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#0E0E11" strokeWidth="1.4" opacity="0.45" />
-        </pattern>
-      </defs>
-
-      {/* Background rotating Goetia Sigil */}
       {showSigil && (
-        <g opacity={trueForm ? 0.55 : isSp ? 0.42 : 0.25} transform="translate(10, 6)">
-          <circle cx="50" cy="50" r="45" fill="none" stroke={hero.accentColor} strokeWidth={trueForm ? 2.6 : 1.5} strokeDasharray="6 4" />
-          <polygon
-            points={polygonPoints(50, 50, 40, hero.sigilSides)}
-            fill="none"
-            stroke={hero.secondaryColor}
-            strokeWidth={thinW}
-          />
-        </g>
+        <span
+          style={{
+            position: 'absolute',
+            inset: '4%',
+            opacity: trueForm ? 0.55 : 0.34,
+            pointerEvents: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <GoetiaSigil heroId={hero.id} size={Math.round(size * 0.9)} color={tier.color} spin={size >= 90} />
+        </span>
       )}
 
-      {/* True Form Demonic Aura Flames */}
-      {trueForm && (
-        <path
-          d="M18,95 Q8,55 32,26 Q24,48 38,34 Q55,2 68,30 Q84,12 88,42 Q112,48 100,98 Z"
-          fill={hero.accentColor}
-          opacity="0.3"
-          stroke="#0E0E11"
-          strokeWidth={strokeW}
+      {canUseImg ? (
+        <img
+          key={src}
+          src={src}
+          alt={hero.name}
+          draggable={false}
+          loading={size <= 54 ? 'lazy' : 'eager'}
+          onError={() => setFailedSrc(src)}
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            display: 'block',
+          }}
+        />
+      ) : (
+        <SakugaBustFallback
+          heroId={hero.id}
+          size={size}
+          trueForm={trueForm}
+          outlineScale={outlineScale}
         />
       )}
-
-      {/* Silhouette Back Wings / Cape / Serpents */}
-      {(hero.silhouetteStyle === 'winged' || hero.silhouetteStyle === 'avian' || trueForm) && (
-        <g>
-          <path
-            d="M54,54 L8,24 L20,52 L10,64 L36,70 L54,68 Z"
-            fill={mantleFill}
-            stroke="#0E0E11"
-            strokeWidth={strokeW}
-            strokeLinejoin="round"
-          />
-          <path
-            d="M66,54 L112,24 L100,52 L110,64 L84,70 L66,68 Z"
-            fill={mantleFill}
-            stroke="#0E0E11"
-            strokeWidth={strokeW}
-            strokeLinejoin="round"
-          />
-          <path
-            d="M54,54 L12,30 L28,60 Z"
-            fill={`url(#${hatchId})`}
-          />
-        </g>
-      )}
-
-      {hero.silhouetteStyle === 'serpent' && (
-        <path
-          d="M22,102 C6,72 34,58 24,34 C16,18 42,10 56,28"
-          fill="none"
-          stroke={mantleFill}
-          strokeWidth="9"
-          strokeLinecap="round"
-        />
-      )}
-
-      {hero.silhouetteStyle === 'spider' && (
-        <g stroke="#0E0E11" strokeWidth={strokeW} fill="none" strokeLinecap="round">
-          <path d="M40,68 L12,48 L6,72" />
-          <path d="M42,76 L14,76 L8,98" />
-          <path d="M80,68 L108,48 L114,72" />
-          <path d="M78,76 L106,76 L112,98" />
-        </g>
-      )}
-
-      {/* Cloak / Torso */}
-      <path
-        d={
-          hero.silhouetteStyle === 'colossus' || hero.silhouetteStyle === 'armored'
-            ? 'M26,112 L32,62 L46,48 L74,48 L88,62 L94,112 Z'
-            : 'M30,112 L42,58 L50,48 L70,48 L78,58 L90,112 Z'
-        }
-        fill={bodyFill}
-        stroke="#0E0E11"
-        strokeWidth={strokeW}
-        strokeLinejoin="round"
-      />
-      {/* Cel-shading accent sash */}
-      <path
-        d="M46,50 L74,50 L82,110 L58,110 Z"
-        fill={mantleFill}
-        stroke="#0E0E11"
-        strokeWidth={thinW}
-        opacity="0.92"
-      />
-      <path
-        d="M32,62 L58,52 L54,110 L30,110 Z"
-        fill={`url(#${hatchId})`}
-      />
-
-      {/* Shoulder Pauldrons */}
-      <path
-        d="M34,54 L20,46 L28,68 L44,62 Z"
-        fill={hero.secondaryColor}
-        stroke="#0E0E11"
-        strokeWidth={strokeW}
-      />
-      <path
-        d="M86,54 L100,46 L92,68 L76,62 Z"
-        fill={hero.secondaryColor}
-        stroke="#0E0E11"
-        strokeWidth={strokeW}
-      />
-
-      {/* Head / Mask */}
-      <path
-        d="M45,30 Q60,18 75,30 L73,50 L60,57 L47,50 Z"
-        fill={trueForm ? '#0E0E11' : '#F2EFE9'}
-        stroke="#0E0E11"
-        strokeWidth={strokeW}
-        strokeLinejoin="round"
-      />
-      {/* Jaw Shadow Hatch */}
-      <path d="M47,42 L73,42 L71,50 L60,57 L49,50 Z" fill="#0E0E11" opacity="0.22" />
-
-      {/* Horns / Crown */}
-      {(hero.silhouetteStyle === 'crowned' || isSp) && (
-        <path
-          d="M42,30 L38,10 L50,23 L60,4 L70,23 L82,10 L78,30 Z"
-          fill="#FFD000"
-          stroke="#0E0E11"
-          strokeWidth={strokeW}
-          strokeLinejoin="round"
-        />
-      )}
-      {(hero.silhouetteStyle === 'horned' || hero.silhouetteStyle === 'beast' || trueForm) && (
-        <g fill="#0E0E11" stroke={hero.accentColor} strokeWidth={thinW}>
-          <path d="M46,28 Q30,18 26,4 Q38,12 50,24 Z" />
-          <path d="M74,28 Q90,18 94,4 Q82,12 70,24 Z" />
-        </g>
-      )}
-
-      {/* Sakuga Glowing Eyes */}
-      <g>
-        <path d="M49,38 L57,41 L51,43 Z" fill={eyeColor} stroke="#0E0E11" strokeWidth="1" />
-        <path d="M71,38 L63,41 L69,43 Z" fill={eyeColor} stroke="#0E0E11" strokeWidth="1" />
-        {/* Sharp eye flare */}
-        {(isSp || isUr || trueForm) && (
-          <line x1="65" y1="40" x2="92" y2="33" stroke={eyeColor} strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
-        )}
-      </g>
-
-      {/* Tier Seal Emblem on chest */}
-      <circle cx="60" cy="76" r="8" fill={tier.color} stroke="#0E0E11" strokeWidth={strokeW} />
-      <circle cx="60" cy="76" r="3" fill="#F2EFE9" />
-
-      {/* Ink weapon silhouette */}
-      <path
-        d={
-          hero.role === 'Tanker'
-            ? 'M14,56 L36,56 L38,88 L25,102 L12,88 Z'
-            : hero.role === 'DPS' || hero.role === 'Bruiser'
-              ? 'M88,108 L108,16 L112,24 L94,108 Z'
-              : 'M96,110 L96,22'
-        }
-        fill={hero.role === 'Support' || hero.role === 'Control' ? 'none' : '#F2EFE9'}
-        stroke="#0E0E11"
-        strokeWidth={strokeW}
-        strokeLinejoin="round"
-      />
-      {(hero.role === 'Support' || hero.role === 'Control') && (
-        <circle cx="96" cy="22" r="7" fill={elem.main} stroke="#0E0E11" strokeWidth={strokeW} />
-      )}
-    </svg>
+    </span>
   );
-};
+});

@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "slice:art": "node scripts/slice-sheets.mjs",
     "pc:dev": "electron electron/main.cjs",
     "build:pc": "npm run build && electron-builder --win",
     "sync:mobile": "npm run build && cap sync"

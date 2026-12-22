@@ -57,7 +57,7 @@ const FpsHudBadge: React.FC<{ show: boolean }> = ({ show }) => {
         color: isIdlePowerSaver ? '#FFD000' : loadLevel === 'Overload' ? '#E62020' : '#00E5FF',
       }}
     >
-      {actualFps} FPS {isIdlePowerSaver ? 'IDLE' : ''}
+      {actualFps} FPS {isIdlePowerSaver ? 'TIẾT KIỆM' : ''}
     </span>
   );
 };
@@ -73,44 +73,45 @@ export default function App() {
 
   useEffect(() => {
     persistSaveState(state);
-    sfx.enabled = state.settings.soundEnabled;
+    sfx.syncSettings(state.settings);
   }, [state]);
+
+  useEffect(() => {
+    sfx.setBgmMode(tab === 'battle' ? 'battle' : 'hub');
+  }, [tab]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2800);
   }, []);
 
-  const buildAllySpecs = useCallback(
-    (s: GameSaveState): UnitSpec[] => {
-      const specs: UnitSpec[] = [];
-      for (const slot of s.teamSlots) {
-        if (!slot.heroId) continue;
-        const oh = s.ownedHeroes[slot.heroId];
-        if (!oh) continue;
-        specs.push({
-          uid: `ally_${slot.slotIndex}_${oh.heroId}`,
-          side: 'ally',
-          slotIndex: slot.slotIndex,
-          heroId: oh.heroId,
-          level: oh.level,
-          star: oh.star,
-          awakening: oh.awakening,
-          equipment: getEquippedItemsForHero(oh, s.equipmentInventory),
-          accessories: oh.accessories,
-          formationLevel: s.formationLevel,
-        });
-      }
-      if (specs.length === 0) {
-        const fallback = [1, 37, 34, 70];
-        fallback.forEach((id, idx) => {
-          specs.push({ uid: `ally_fb_${id}`, side: 'ally', slotIndex: idx, heroId: id, level: 20, star: 3 });
-        });
-      }
-      return specs;
-    },
-    [],
-  );
+  const buildAllySpecs = useCallback((s: GameSaveState): UnitSpec[] => {
+    const specs: UnitSpec[] = [];
+    for (const slot of s.teamSlots) {
+      if (!slot.heroId) continue;
+      const oh = s.ownedHeroes[slot.heroId];
+      if (!oh) continue;
+      specs.push({
+        uid: `ally_${slot.slotIndex}_${oh.heroId}`,
+        side: 'ally',
+        slotIndex: slot.slotIndex,
+        heroId: oh.heroId,
+        level: oh.level,
+        star: oh.star,
+        awakening: oh.awakening,
+        equipment: getEquippedItemsForHero(oh, s.equipmentInventory),
+        accessories: oh.accessories,
+        formationLevel: s.formationLevel,
+      });
+    }
+    if (specs.length === 0) {
+      const fallback = [1, 37, 34, 70];
+      fallback.forEach((id, idx) => {
+        specs.push({ uid: `ally_fb_${id}`, side: 'ally', slotIndex: idx, heroId: id, level: 20, star: 3 });
+      });
+    }
+    return specs;
+  }, []);
 
   // Vertical-slice exhibition featuring #1 Baal SP, #37 Phenex UR, #34 Furfur SSS+, #70 Seere SSS
   const startVerticalSliceDemo = useCallback(() => {
@@ -135,10 +136,10 @@ export default function App() {
     });
     setBattleResult(res);
     setBattleMeta({
-      title: 'Vertical-Slice Exhibition',
+      title: 'Chiến Đấu Biểu Diễn Sakuga 6v6',
       subtitle: '#1 Baal SP · #37 Phenex UR · #34 Furfur SSS+ · #70 Seere SSS',
       mode: 'demo',
-      rewardSummary: 'Exhibition Battle — Rage Cut-in, Overflow, Phenex Rebirth & Furfur Follow-up Showcase!',
+      rewardSummary: 'Trận Biểu Diễn — Trình diễn Model Xương 2D, Nộ 4 Pha Sakuga, Hồi Sinh Phenex & Đòn Nối Furfur!',
     });
     setLastLauncher(() => startVerticalSliceDemo);
     setTab('battle');
@@ -165,7 +166,7 @@ export default function App() {
         allyFormationEngraving: state.formationEngraving,
       });
 
-      let rewardSummary = 'Defeat — upgrade your Demons, Gear, or Formation and try again!';
+      let rewardSummary = 'Thất bại — hãy nâng cấp Ma Thần, Trang Bị hoặc Trận Pháp rồi thử lại!';
       if (res.winner === 'ally') {
         const drop = rollCappedGameplayDrop(stage.rewards.eqQualityMax, stage.rewards.accQualityMax);
         const firstClear = state.campaignCleared < stage.stage;
@@ -185,22 +186,23 @@ export default function App() {
               starStones: prev.currencies.starStones + (stage.rewards.starStones ?? 0),
               refineStones: prev.currencies.refineStones + (stage.rewards.refineStones ?? 0),
             },
-            boxes: firstClear && stage.firstClearBoxes
-              ? {
-                  q1: prev.boxes.q1 + (stage.firstClearBoxes.q1 ?? 0),
-                  q2: prev.boxes.q2 + (stage.firstClearBoxes.q2 ?? 0),
-                  q3: prev.boxes.q3 + (stage.firstClearBoxes.q3 ?? 0),
-                  q4: prev.boxes.q4 + (stage.firstClearBoxes.q4 ?? 0),
-                }
-              : prev.boxes,
+            boxes:
+              firstClear && stage.firstClearBoxes
+                ? {
+                    q1: prev.boxes.q1 + (stage.firstClearBoxes.q1 ?? 0),
+                    q2: prev.boxes.q2 + (stage.firstClearBoxes.q2 ?? 0),
+                    q3: prev.boxes.q3 + (stage.firstClearBoxes.q3 ?? 0),
+                    q4: prev.boxes.q4 + (stage.firstClearBoxes.q4 ?? 0),
+                  }
+                : prev.boxes,
             equipmentInventory: nextEq,
             accessoryInventory: nextAcc,
           };
         });
-        rewardSummary = `Victory! +${stage.rewards.gold?.toLocaleString()} Gold · +${stage.rewards.bloodSeals} Seals${
-          drop.equipment ? ` · Eq Q${drop.equipment.quality}` : ''
-        }${drop.accessoryId ? ` · Acc #${drop.accessoryId}` : ''}${
-          firstClear ? ' · FIRST CLEAR BOXES!' : ''
+        rewardSummary = `Chiến thắng! +${stage.rewards.gold?.toLocaleString()} Vàng · +${stage.rewards.bloodSeals} Huyết Ấn${
+          drop.equipment ? ` · Trang Bị Q${drop.equipment.quality}` : ''
+        }${drop.accessoryId ? ` · Phụ Kiện #${drop.accessoryId}` : ''}${
+          firstClear ? ' · THƯỞNG VƯỢT LẦN ĐẦU!' : ''
         }`;
       }
 
@@ -216,7 +218,7 @@ export default function App() {
     (stageNum: number) => {
       const stage = CAMPAIGN_STAGES.find((c) => c.stage === stageNum);
       if (!stage) return;
-      sfx.boxOpen(false);
+      sfx.boxOpen('q1');
       const drop = rollCappedGameplayDrop(stage.rewards.eqQualityMax, stage.rewards.accQualityMax);
       setState((prev) => ({
         ...prev,
@@ -234,7 +236,7 @@ export default function App() {
           ? { ...prev.accessoryInventory, [drop.accessoryId]: (prev.accessoryInventory[drop.accessoryId] ?? 0) + 1 }
           : prev.accessoryInventory,
       }));
-      showToast(`Swept ${stage.islandName}: +${stage.rewards.bloodSeals} Seals, +${stage.rewards.gold?.toLocaleString()} Gold`);
+      showToast(`Càn quét ${stage.islandName}: +${stage.rewards.bloodSeals} Huyết Ấn, +${stage.rewards.gold?.toLocaleString()} Vàng`);
     },
     [showToast],
   );
@@ -243,37 +245,37 @@ export default function App() {
     (mode: Exclude<GameModeId, 'campaign'>) => {
       sfx.click();
       const baseLv = Math.max(12, 12 + state.campaignCleared * 4);
-      let title = 'Mode Clash';
+      let title = 'Khiêu Chiến Phó Bản';
       let enemies: UnitSpec[] = [];
 
       if (mode === 'grimoire_realms') {
-        title = 'Grimoire Realms';
+        title = 'Bí Cảnh Ma Thư';
         enemies = [45, 50, 58, 49].map((id, i) => ({
           uid: `gr_${id}`, side: 'enemy', slotIndex: i, heroId: id, level: baseLv, star: 2,
         }));
       } else if (mode === 'lemegeton_tower') {
-        title = `Lemegeton Tower — Floor ${state.towerFloor}`;
+        title = `Tháp Lemegeton — Tầng ${state.towerFloor}`;
         const tLv = 10 + state.towerFloor * 3;
         enemies = [60, 17, 34, 70].map((id, i) => ({
           uid: `tw_${id}`, side: 'enemy', slotIndex: i, heroId: id, level: tLv, star: Math.min(8, Math.floor(state.towerFloor / 3)),
         }));
       } else if (mode === 'world_boss') {
-        title = 'Demon King World Boss — Baal';
+        title = 'Boss Thế Giới — Ma Vương Baal';
         enemies = [
           { uid: 'wb_baal', side: 'enemy', slotIndex: 1, heroId: 1, level: baseLv + 10, star: 6, bossHpMult: 6.5 },
         ];
       } else if (mode === 'guild_boss') {
-        title = 'Guild Boss — Asmodeus';
+        title = 'Boss Quân Đoàn — Asmodeus';
         enemies = [
           { uid: 'gb_asmo', side: 'enemy', slotIndex: 1, heroId: 32, level: baseLv + 8, star: 5, bossHpMult: 5.5 },
         ];
       } else if (mode === 'sigil_arena') {
-        title = 'Sigil Arena 6v6';
+        title = 'Đấu Trường Ấn Chú 6v6';
         enemies = [68, 20, 35, 37, 9, 56].map((id, i) => ({
           uid: `ar_${id}`, side: 'enemy', slotIndex: i, heroId: id, level: baseLv, star: 3,
         }));
       } else {
-        title = '72 Legions Cross-Server';
+        title = 'Đỉnh Cao 72 Quân Đoàn Liên Server';
         enemies = [68, 1, 29, 32, 8, 62].map((id, i) => ({
           uid: `cs_${id}`, side: 'enemy', slotIndex: i, heroId: id, level: baseLv + 6, star: 4,
         }));
@@ -287,7 +289,7 @@ export default function App() {
         allyFormationEngraving: state.formationEngraving,
       });
 
-      let rewardSummary = 'Battle complete!';
+      let rewardSummary = 'Kết thúc trận đấu!';
       if (mode === 'world_boss' || mode === 'guild_boss') {
         const drop = rollCappedGameplayDrop(4, 2);
         setState((prev) => ({
@@ -307,7 +309,7 @@ export default function App() {
           },
           equipmentInventory: drop.equipment ? [...prev.equipmentInventory, drop.equipment] : prev.equipmentInventory,
         }));
-        rewardSummary = `Dealt ${res.totalAllyDamage.toLocaleString()} DMG! +Gift Box & Seals earned.`;
+        rewardSummary = `Gây ${res.totalAllyDamage.toLocaleString()} Sát Thương! Nhận Hộp Quà & Huyết Ấn.`;
       } else if (res.winner === 'ally') {
         const drop = rollCappedGameplayDrop(4, 2);
         setState((prev) => ({
@@ -334,28 +336,27 @@ export default function App() {
             ? { ...prev.accessoryInventory, [drop.accessoryId]: (prev.accessoryInventory[drop.accessoryId] ?? 0) + 1 }
             : prev.accessoryInventory,
         }));
-        rewardSummary = `Victory! +240 Blood Seals · +35 Ancient Souls · +Gift Boxes!`;
+        rewardSummary = 'Chiến thắng! +240 Huyết Ấn · +35 Linh Hồn Cổ Đại · +Hộp Quà Sự Kiện!';
       } else {
-        rewardSummary = 'Defeat — strengthen your lineup to conquer this mode!';
+        rewardSummary = 'Thất bại — hãy cường hóa đội hình để chinh phục phó bản này!';
       }
 
       setBattleResult(res);
-      setBattleMeta({ title, subtitle: `Hard drop cap enforced (Eq ≤ Q4, Acc ≤ Q2)`, mode, rewardSummary });
+      setBattleMeta({ title, subtitle: 'Giới hạn rơi đồ ải: Trang bị ≤ Q4, Phụ kiện ≤ Q2', mode, rewardSummary });
       setLastLauncher(() => () => startSpecialMode(mode));
       setTab('battle');
     },
     [state, buildAllySpecs],
   );
 
-  // Progression actions
   const handleSummonHero = (heroId: number) => {
     const def = getHeroDef(heroId);
     const cost = SHARD_EXCHANGE_COSTS[def.tier];
     if (state.currencies.bloodSeals < cost.bloodSeals || state.currencies.ancientSouls < cost.ancientSouls) {
-      showToast(`Need ${cost.bloodSeals.toLocaleString()} Blood Seals${cost.ancientSouls ? ` + ${cost.ancientSouls} Souls` : ''}`);
+      showToast(`Cần ${cost.bloodSeals.toLocaleString()} Huyết Ấn${cost.ancientSouls ? ` + ${cost.ancientSouls} Linh Hồn` : ''}`);
       return;
     }
-    sfx.boxOpen(def.tier === 'SP' || def.tier === 'UR');
+    sfx.boxOpen(def.tier === 'SP' ? 'q4' : def.tier === 'UR' ? 'q3' : 'q2');
     setState((prev) => ({
       ...prev,
       currencies: {
@@ -368,7 +369,7 @@ export default function App() {
         [heroId]: { heroId, level: 1, star: 0, shards: 0, awakening: 0, equipment: {}, accessories: [] },
       },
     }));
-    showToast(`Summoned #${def.id} ${def.name} (${def.tier})!`);
+    showToast(`Đã triệu hồi #${def.id} ${def.name} (${def.tier})!`);
   };
 
   const handleLevelUp = (heroId: number, amount: number) => {
@@ -381,7 +382,7 @@ export default function App() {
       const expNeed = steps * 650;
       const goldNeed = steps * 1200;
       if (prev.currencies.exp < expNeed || prev.currencies.gold < goldNeed) {
-        showToast(`Need ${goldNeed.toLocaleString()} Gold & ${expNeed.toLocaleString()} EXP`);
+        showToast(`Cần ${goldNeed.toLocaleString()} Vàng & ${expNeed.toLocaleString()} EXP`);
         return prev;
       }
       sfx.click();
@@ -399,13 +400,13 @@ export default function App() {
       if (!oh || oh.star >= 10) return prev;
       const c = STAR_UPGRADE_COSTS[oh.star];
       if (oh.shards < c.shards || prev.currencies.bloodSeals < c.bloodSeals || prev.currencies.ancientSouls < c.ancientSouls) {
-        showToast(`Need ${c.shards} Shards, ${c.bloodSeals} Seals${c.ancientSouls ? `, ${c.ancientSouls} Souls` : ''}`);
+        showToast(`Cần ${c.shards} Mảnh, ${c.bloodSeals} Huyết Ấn${c.ancientSouls ? `, ${c.ancientSouls} Linh Hồn` : ''}`);
         return prev;
       }
       const nextStar = oh.star + 1;
       const nextAwk = nextStar >= 10 ? 3 : nextStar >= 8 ? 2 : nextStar >= 5 ? 1 : oh.awakening;
-      sfx.boxOpen(true);
-      showToast(`${getHeroDef(heroId).name} ascended to ${nextStar}★! ${c.milestone}`);
+      sfx.boxOpen('q4');
+      showToast(`${getHeroDef(heroId).name} đột phá ${nextStar}★! ${c.milestone}`);
       return {
         ...prev,
         currencies: {
@@ -426,7 +427,6 @@ export default function App() {
     setState((prev) => {
       const oh = prev.ownedHeroes[heroId];
       if (!oh) return prev;
-      // Remove uid from any other hero first
       const nextHeroes = { ...prev.ownedHeroes };
       if (uid) {
         for (const h of Object.values(nextHeroes)) {
@@ -454,7 +454,7 @@ export default function App() {
         };
       }
       if (oh.accessories.length >= maxSlots) {
-        showToast(`Accessory slots full (${maxSlots}/${maxSlots}). Ascend star to unlock more!`);
+        showToast(`Đã đầy ô Phụ Kiện (${maxSlots}/${maxSlots}). Hãy nâng Sao để mở thêm!`);
         return prev;
       }
       return {
@@ -470,7 +470,7 @@ export default function App() {
       if (!eq || eq.star >= 10) return prev;
       const cost = 5 + eq.star * 4;
       if (prev.currencies.starStones < cost) return prev;
-      sfx.click();
+      sfx.shield();
       return {
         ...prev,
         currencies: { ...prev.currencies, starStones: prev.currencies.starStones - cost },
@@ -483,7 +483,7 @@ export default function App() {
     if (state.boxes[tier] < count) return;
     const { rewards, newPityQ3, newPityQ4 } = openGiftBoxes(tier, count, state.pityQ3, state.pityQ4);
     const hasVip = rewards.some((r) => r.isVip);
-    sfx.boxOpen(hasVip);
+    sfx.boxOpen(hasVip ? 'q4' : tier);
     setLastBoxRewards(rewards);
 
     setState((prev) => {
@@ -514,14 +514,14 @@ export default function App() {
         accessoryInventory: nextAcc,
       };
     });
-    showToast(`Opened ${count}× ${tier.toUpperCase()} Box (${rewards.filter((r) => r.isVip).length} VIP drops)!`);
+    showToast(`Mở ${count}× Hộp ${tier.toUpperCase()} (${rewards.filter((r) => r.isVip).length} vật phẩm VIP)!`);
   };
 
   const handleExchangeHero = (heroId: number) => {
     const def = getHeroDef(heroId);
     const cost = SHARD_EXCHANGE_COSTS[def.tier];
     if (state.currencies.bloodSeals < cost.bloodSeals || state.currencies.ancientSouls < cost.ancientSouls) return;
-    sfx.boxOpen(true);
+    sfx.boxOpen('q3');
     setState((prev) => {
       const existing = prev.ownedHeroes[heroId];
       return {
@@ -539,7 +539,7 @@ export default function App() {
         },
       };
     });
-    showToast(`Exchanged ${cost.shards} Shards for #${def.id} ${def.name}!`);
+    showToast(`Đã đổi ${cost.shards} Mảnh cho #${def.id} ${def.name}!`);
   };
 
   const handleAssignSlot = (slotIndex: number, heroId: number | null) => {
@@ -567,10 +567,10 @@ export default function App() {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      sfx.boxOpen(false);
-      showToast('Exported save file (JSON) successfully!');
+      sfx.boxOpen('q1');
+      showToast('Đã xuất file Lưu Trữ (JSON) thành công!');
     } catch {
-      showToast('Failed to export save file.');
+      showToast('Không thể xuất file lưu trữ.');
     }
   }, [state, showToast]);
 
@@ -581,13 +581,13 @@ export default function App() {
         setState(imported);
         persistSaveState(imported);
         setLastBoxRewards([]);
-        sfx.boxOpen(true);
+        sfx.boxOpen('q3');
         showToast(
-          `Imported save! (${Object.keys(imported.ownedHeroes).length} Demons · Stage ${imported.campaignCleared}/10)`,
+          `Đã nạp file lưu! (${Object.keys(imported.ownedHeroes).length} Ma Thần · Ải ${imported.campaignCleared}/10)`,
         );
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Invalid JSON file.';
-        showToast(`Import failed: ${message}`);
+        const message = err instanceof Error ? err.message : 'File JSON không hợp lệ.';
+        showToast(`Lỗi nạp file: ${message}`);
       }
     },
     [showToast],
@@ -598,44 +598,44 @@ export default function App() {
   };
 
   const navItems: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
-    { id: 'hub', label: 'Hub', icon: <Home size={14} /> },
-    { id: 'battle', label: 'Battle', icon: <Swords size={14} /> },
-    { id: 'grimoire', label: '72 Demons', icon: <BookOpen size={14} /> },
-    { id: 'formation', label: 'Formation', icon: <Shield size={14} /> },
-    { id: 'forge', label: 'Forge', icon: <Hammer size={14} /> },
-    { id: 'modes', label: 'Modes', icon: <Map size={14} /> },
-    { id: 'boxes', label: 'Boxes', icon: <Gift size={14} /> },
-    { id: 'exchange', label: 'Exchange', icon: <RefreshCw size={14} /> },
-    { id: 'settings', label: 'Settings', icon: <Settings size={14} /> },
+    { id: 'hub', label: 'Sảnh Chính', icon: <Home size={13} /> },
+    { id: 'battle', label: 'Chiến Đấu', icon: <Swords size={13} /> },
+    { id: 'grimoire', label: '72 Ma Thần', icon: <BookOpen size={13} /> },
+    { id: 'formation', label: 'Trận Pháp', icon: <Shield size={13} /> },
+    { id: 'forge', label: 'Lò Rèn', icon: <Hammer size={13} /> },
+    { id: 'modes', label: 'Phó Bản', icon: <Map size={13} /> },
+    { id: 'boxes', label: 'Hộp Quà', icon: <Gift size={13} /> },
+    { id: 'exchange', label: 'Đổi Mảnh', icon: <RefreshCw size={13} /> },
+    { id: 'settings', label: 'Cài Đặt', icon: <Settings size={13} /> },
   ];
 
   return (
     <SakugaRenderProvider settings={state.settings}>
       <div className="app-shell sakuga-paper">
-        {/* Top Currency & Telemetry Bar */}
+        {/* Tier 1: Compact Top Bar (~42px) */}
         <header className="top-bar">
           <div className="flex items-center gap-2">
-            <Flame size={20} color="#FFD000" />
-            <span className="font-display font-black text-base tracking-wider">SOLOMON 72</span>
+            <Flame size={18} color="#FFD000" />
+            <span className="font-display font-black text-sm tracking-wider">SOLOMON 72</span>
             <span className="badge" style={{ background: '#E62020', color: '#fff', borderColor: '#FFD000' }}>
-              {ALL_HEROES.length} SEALS
+              {ALL_HEROES.length} MA ẤN
             </span>
           </div>
-          <div className="flex items-center gap-2 flex-wrap justify-end">
-            <span className="currency-chip">
-              <Coins size={12} color="#FFD000" /> {state.currencies.gold.toLocaleString()}
+          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+            <span className="currency-chip" title="Vàng">
+              <Coins size={11} color="#FFD000" /> {state.currencies.gold.toLocaleString()}
             </span>
-            <span className="currency-chip">
-              <Sparkles size={12} color="#E62020" /> {state.currencies.bloodSeals.toLocaleString()} Seals
+            <span className="currency-chip" title="Huyết Ấn">
+              <Sparkles size={11} color="#E62020" /> {state.currencies.bloodSeals.toLocaleString()} Ấn
             </span>
-            <span className="currency-chip">
-              <Flame size={12} color="#00E5FF" /> {state.currencies.ancientSouls.toLocaleString()} Souls
+            <span className="currency-chip" title="Linh Hồn Cổ Đại">
+              <Flame size={11} color="#00E5FF" /> {state.currencies.ancientSouls.toLocaleString()} Hồn
             </span>
             <FpsHudBadge show={state.settings.showFps} />
           </div>
         </header>
 
-        {/* Active Screen Viewport */}
+        {/* Tier 2: Scrollable Main Viewport (flex: 1; min-height: 0) */}
         <main className="main-viewport">
           {tab === 'hub' && (
             <HubView
@@ -676,7 +676,7 @@ export default function App() {
               }}
               onUpgradeFormationLevel={() => {
                 if (state.currencies.grimoireShards < 10 || state.formationLevel >= 100) return;
-                sfx.click();
+                sfx.ringCast();
                 setState((prev) => ({
                   ...prev,
                   formationLevel: prev.formationLevel + 1,
@@ -685,7 +685,7 @@ export default function App() {
               }}
               onUpgradeFormationEngraving={() => {
                 if (state.currencies.engravingStones < 10 || state.formationEngraving >= 5) return;
-                sfx.boxOpen(true);
+                sfx.boxOpen('q3');
                 setState((prev) => ({
                   ...prev,
                   formationEngraving: prev.formationEngraving + 1,
@@ -694,9 +694,7 @@ export default function App() {
               }}
             />
           )}
-          {tab === 'forge' && (
-            <ForgeView state={state} onUpgradeEquipmentStar={handleUpgradeEquipStar} />
-          )}
+          {tab === 'forge' && <ForgeView state={state} onUpgradeEquipmentStar={handleUpgradeEquipStar} />}
           {tab === 'modes' && (
             <ModesView
               state={state}
@@ -729,13 +727,13 @@ export default function App() {
                 const fresh = createInitialSaveState();
                 setState(fresh);
                 setLastBoxRewards([]);
-                showToast('Save reset to fresh starter roster.');
+                showToast('Đã đặt lại dữ liệu về đội hình khởi đầu.');
               }}
             />
           )}
         </main>
 
-        {/* Bottom Sakuga Navigation */}
+        {/* Tier 3: Compact Bottom Dock (~46px, mobile landscape safe) */}
         <nav className="bottom-nav">
           {navItems.map((item) => (
             <button
@@ -751,12 +749,11 @@ export default function App() {
           ))}
         </nav>
 
-        {/* Toast */}
         {toast && (
           <div
             className="fixed z-50 px-4 py-2 font-bold text-xs uppercase border-2 border-black"
             style={{
-              bottom: 62,
+              bottom: 54,
               left: '50%',
               transform: 'translateX(-50%)',
               background: '#FFD000',

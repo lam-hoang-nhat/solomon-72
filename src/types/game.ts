@@ -408,6 +408,9 @@ export interface GraphicsSettings {
   showFps: boolean;
   autoIdleSaver: boolean;
   soundEnabled: boolean;
+  masterVolume: number;
+  bgmVolume: number;
+  sfxVolume: number;
 }
 
 export interface CurrencyState {

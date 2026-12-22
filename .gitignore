@@ -6,6 +6,18 @@ dist/
 release/
 *.tsbuildinfo
 
+# Local workspace archives & raw inputs
+*.apk
+*.ipa
+*.zip
+*.mp4
+/assets/
+/build/
+/decrypted/
+/tools/
+/raw_sheets/
+solomon_72_playable_demo.html
+
 # Environment & logs
 .env
 .env.local

@@ -4,6 +4,7 @@ import { CAMPAIGN_STAGES } from '../data/campaign';
 import { TIER_MULTIPLIERS } from '../data/constants';
 import { getFormation } from '../data/formations';
 import { getHeroDef } from '../data/heroes';
+import { TIER_VI } from '../data/i18nVi';
 import { computeOwnedHeroCP } from '../engine/stats';
 import { GoetiaSigil, HeroInkPortrait } from '../sakuga/HeroArt';
 import { useRenderMetrics } from '../sakuga/RenderManager';
@@ -43,49 +44,49 @@ export const HubView: React.FC<Props> = ({
         className="ink-panel p-4 flex items-center justify-between flex-wrap gap-4 overflow-hidden"
         style={{
           background:
-            'linear-gradient(120deg, #F2EFE9 0%, #F2EFE9 56%, #0E0E11 56%, #0E0E11 100%)',
+            'linear-gradient(120deg, #F2EFE9 0%, #F2EFE9 58%, #0E0E11 58%, #0E0E11 100%)',
         }}
       >
-        <div className="flex flex-col gap-2" style={{ maxWidth: 500 }}>
+        <div className="flex flex-col gap-2" style={{ maxWidth: 520 }}>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="badge" style={{ background: '#E62020', color: '#fff' }}>
-              72 DEMONS OF SOLOMON
+              72 MA THẦN SOLOMON
             </span>
             <span className="badge" style={{ background: '#FFD000', color: '#0E0E11' }}>
-              SAKUGA INK EDITION
+              PHIÊN BẢN SAKUGA 2.5D
             </span>
           </div>
           <h1 className="font-display text-4xl font-black uppercase leading-none">
-            Lemegeton Chronicles
+            Biên Niên Lemegeton
           </h1>
           <p className="text-sm font-bold" style={{ color: '#26252C' }}>
-            Lead Sovereign: <strong>#{leadDef.id} {leadDef.name}</strong> ({leadDef.tier}) · Team CP:{' '}
-            <strong style={{ color: '#E62020' }}>{teamCP.toLocaleString()}</strong> · Ring:{' '}
-            <strong>{form.name} Lv.{state.formationLevel}</strong>
+            Chủ Soái: <strong>#{leadDef.id} {leadDef.name}</strong> ({leadDef.tier} · {TIER_VI[leadDef.tier]}) · Lực Chiến Đội:{' '}
+            <strong style={{ color: '#E62020' }}>{teamCP.toLocaleString()}</strong> · Trận Pháp:{' '}
+            <strong>{form.name} Cấp {state.formationLevel}</strong>
           </p>
           <div className="flex items-center gap-2 flex-wrap mt-1">
             <button className="ink-btn ink-btn-crimson" onClick={onStartNextStage}>
-              <Swords size={16} /> Battle Stage {nextStage.stage}
+              <Swords size={15} /> Chiến Đấu Ải {nextStage.stage}
             </button>
             <button className="ink-btn ink-btn-gold" onClick={onStartDemo}>
-              <Sparkles size={16} /> Vertical-Slice Duel
+              <Sparkles size={15} /> Trận Biểu Diễn Sakuga 6v6
             </button>
             <button className="ink-btn" onClick={() => onNavigate('boxes')}>
-              <Gift size={16} /> Open Boxes ({totalBoxes})
+              <Gift size={15} /> Mở Hộp Quà ({totalBoxes})
             </button>
           </div>
         </div>
 
         {/* Showcase Portrait */}
-        <div className="relative flex items-center justify-center" style={{ width: 220, height: 190 }}>
+        <div className="relative flex items-center justify-center" style={{ width: 205, height: 180 }}>
           <div className="absolute opacity-60">
-            <GoetiaSigil heroId={leadDef.id} size={190} color={TIER_MULTIPLIERS[leadDef.tier].color} spin />
+            <GoetiaSigil heroId={leadDef.id} size={180} color={TIER_MULTIPLIERS[leadDef.tier].color} spin />
           </div>
           <div className="relative z-10">
             <HeroInkPortrait
               heroId={leadDef.id}
-              size={175}
-              trueForm={Boolean(leadOwned && leadOwned.awakening >= 3)}
+              size={168}
+              trueForm={Boolean(leadOwned && (leadOwned.awakening >= 3 || leadOwned.star >= 10))}
               outlineScale={outlineScale}
               showSigil={false}
             />
@@ -96,37 +97,37 @@ export const HubView: React.FC<Props> = ({
       {/* Key Metrics */}
       <div className="grid-4">
         <div className="ink-panel p-3">
-          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>ROSTER UNLOCKED</div>
+          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>MA THẦN ĐÃ SỞ HỮU</div>
           <div className="font-display text-2xl font-black">
             {Object.keys(state.ownedHeroes).length} / 72
           </div>
           <div className="text-xs font-bold" style={{ color: '#16A34A' }}>
-            All 72 Seals Indexed
+            Đủ 72 Ấn Chú Goetia
           </div>
         </div>
         <div className="ink-panel p-3">
-          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>CAMPAIGN PROGRESS</div>
+          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>TIẾN ĐỘ CHIẾN DỊCH</div>
           <div className="font-display text-2xl font-black">
-            {state.campaignCleared} / 10 Islands
+            {state.campaignCleared} / 10 Đảo
           </div>
           <div className="text-xs font-bold" style={{ color: '#E62020' }}>
-            Next: {nextStage.islandName}
+            Tiếp theo: {nextStage.islandName}
           </div>
         </div>
         <div className="ink-panel p-3">
-          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>LEMEGETON TOWER</div>
-          <div className="font-display text-2xl font-black">Floor {state.towerFloor}</div>
+          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>THÁP LEMEGETON</div>
+          <div className="font-display text-2xl font-black">Tầng {state.towerFloor}</div>
           <div className="text-xs font-bold" style={{ color: '#0284C7' }}>
-            Arena Wins: {state.arenaWins}
+            Thắng Đấu Trường: {state.arenaWins}
           </div>
         </div>
         <div className="ink-panel p-3">
-          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>EVENT BOX PITY</div>
+          <div className="font-mono-tech text-xs" style={{ color: '#555' }}>BẢO HIỂM HỘP SỰ KIỆN</div>
           <div className="font-display text-2xl font-black">
             Q3 {state.pityQ3}/200 · Q4 {state.pityQ4}/80
           </div>
           <div className="text-xs font-bold" style={{ color: '#B48300' }}>
-            Mythic / Legendary Guarantee
+            Cam kết Thần Thoại / Huyền Thoại
           </div>
         </div>
       </div>
@@ -134,45 +135,45 @@ export const HubView: React.FC<Props> = ({
       {/* Quick Navigation Cards */}
       <div className="grid-3">
         <button className="ink-panel p-3 text-left flex items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => onNavigate('grimoire')}>
-          <BookOpen size={28} color="#E62020" />
+          <BookOpen size={26} color="#E62020" />
           <div>
-            <div className="font-display font-black">Grimoire (72 Demons)</div>
-            <div className="text-xs">Level, 0→10★ Stars, 3-Tier Awakening, Gear & Accessories</div>
+            <div className="font-display font-black">72 Ma Thần (Ma Thư)</div>
+            <div className="text-xs">Model 2D, Nâng Cấp, 0→10★ Chân Hình, Trang Bị & Phụ Kiện</div>
           </div>
         </button>
         <button className="ink-panel p-3 text-left flex items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => onNavigate('formation')}>
-          <Shield size={28} color="#0284C7" />
+          <Shield size={26} color="#0284C7" />
           <div>
-            <div className="font-display font-black">Formation & Slot 7</div>
-            <div className="text-xs">6v6 Grid + 5 Lemegeton Formations & Engraving</div>
+            <div className="font-display font-black">Đội Hình 6v6 & Ô Thứ 7</div>
+            <div className="text-xs">Sắp xếp Hàng Trước / Sau & 5 Trận Pháp Lemegeton</div>
           </div>
         </button>
         <button className="ink-panel p-3 text-left flex items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => onNavigate('forge')}>
-          <Hammer size={28} color="#C99600" />
+          <Hammer size={26} color="#C99600" />
           <div>
-            <div className="font-display font-black">Forge & 96 Relics</div>
-            <div className="text-xs">10 Myth Sets, 7 Qualities, 32 Mythic Sync Auras</div>
+            <div className="font-display font-black">Lò Rèn & 96 Phụ Kiện</div>
+            <div className="text-xs">10 Bộ Thần Thoại, 7 Phẩm Chất & 32 Thần Thức Đồng Bộ</div>
           </div>
         </button>
         <button className="ink-panel p-3 text-left flex items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => onNavigate('modes')}>
-          <Map size={28} color="#16A34A" />
+          <Map size={26} color="#16A34A" />
           <div>
-            <div className="font-display font-black">7 Game Modes</div>
-            <div className="text-xs">Campaign, Realms, Tower, World/Guild Boss, Arena</div>
+            <div className="font-display font-black">7 Chế Độ Phó Bản</div>
+            <div className="text-xs">Chiến Dịch, Bí Cảnh, Tháp, Boss Thế Giới/Quân Đoàn, Đấu Trường</div>
           </div>
         </button>
         <button className="ink-panel p-3 text-left flex items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => onNavigate('boxes')}>
-          <Gift size={28} color="#9333EA" />
+          <Gift size={26} color="#9333EA" />
           <div>
-            <div className="font-display font-black">Gift Box Ritual</div>
-            <div className="text-xs">x1 / x10 / x50 VIP Gear pulls with exact pity counters</div>
+            <div className="font-display font-black">Nghi Thức Mở Hộp Q1–Q4</div>
+            <div className="text-xs">Mở x1 / x10 / x50 săn Trang Bị Thần Thoại có bảo hiểm</div>
           </div>
         </button>
         <button className="ink-panel p-3 text-left flex items-center gap-3" style={{ cursor: 'pointer' }} onClick={() => onNavigate('exchange')}>
-          <RefreshCw size={28} color="#E62020" />
+          <RefreshCw size={26} color="#E62020" />
           <div>
-            <div className="font-display font-black">7-Day Shard Exchange</div>
-            <div className="text-xs">Farmable Blood Seals & Ancient Souls carry-over</div>
+            <div className="font-display font-black">Đổi Mảnh Xoay Tua 7 Ngày</div>
+            <div className="text-xs">Tích lũy Huyết Ấn & Linh Hồn Cổ Đại không mất khi sang kỳ</div>
           </div>
         </button>
       </div>
